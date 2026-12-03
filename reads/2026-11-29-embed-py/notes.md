@@ -210,8 +210,6 @@ for example
     it uses SHA hash , when u commit git only stores a files contents once , later commits just reference the existing hash 
 
 
-#error handling and retries 
-
 what is error handling
 
 code that catches faulures instead of letting the script crash 
@@ -249,15 +247,4 @@ SDK built-in retries. OpenAI(max_retries=5) and Anthropic(max_retries=5) handle 
   cost, and inputs/outputs. Covered in Project 4.
 
 
-#what is sdk?
 
-software development kit
-its a library a company publishes so you can talk to their service from your language without hand-writing raw HTTP requests.
-Without an SDK, you'd write this:
-import requests
-r = requests.post(
-    "https://api.openai.com/v1/embeddings",
-    headers={"Authorization": f"Bearer {key}"},
-    json={"model": "text-embedding-3-small", "input": texts},
-)
-embeddings = r.json()["data"]
