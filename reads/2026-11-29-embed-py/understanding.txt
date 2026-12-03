@@ -1,0 +1,219 @@
+#here is understanding of the notes from notes.md
+
+
+what is SDK , this seems to be pretty important 
+remember SDK is a library 
+one made by a company 
+
+its a library a company publishes so you can talk to their service from your language without hand-writing raw HTTP requests.
+
+same idea with mymemoryapi 
+it depends if it has an official python sdk 
+without sdk , you would write this 
+
+import requests 
+
+r = requests.post(
+    "https://api.openai.com/v1/embeddings",
+    headers={"Authorization": f"Bearer {key}"},
+    json={"model": "text-embedding-3-small", "input": texts},
+)
+embeddings = r.json()["data"]
+
+
+
+error handing and retries 
+
+
+#error handling and retries 
+
+what is error handling
+
+code that catches faulures instead of letting the script crash 
+
+what are retries ? 
+this only fixes temporary problems ( a busy server , a network blip)
+
+some SDKS have error handling and retiees 
+
+try with back off , increasing waits 
+
+writing retry logic by hand is tedious , libraries do it for u 
+
+tenacity ( this is a library that adds retries to any function ) for example 
+
+built into the openai sdk
+
+
+rememeber 
+
+raise_for_status() ?
+
+it raises an error id the status code is bad 
+
+tenacity only retries IF the status code is bad 
+
+
+why use vendors SDKS instead of raw HTTP?
+why use general library instead of writing it myself ? 
+when should i use a library vs write it myself?
+what does this liibrary handle that id have to handle myself 
+
+
+
+definsiitons 
+
+library --> reusable code i import 
+for exampke httpx, tencacity 
+
+
+SDK --> a library a company publishes for "its own service" 
+it builds the HTTP requests for me 
+
+No SDK , call the API myself 
+same idea with mymemoryapi 
+it depends if it has an official python sdk 
+without sdk , you would write this
+
+
+requests , two traps 
+- No timeout by default 
+- so status codes 4xx, 5xx is not an error by default. rememebr this 
+
+so rememebr 4xx --> you did something wrong 
+so rememebr 5xx --> the server broke 
+ 
+
+ so HTTP error vs python error 
+
+
+ HTTP error --> the server replied , its reply is soemthing went wrong 4xx, 5xx 
+
+ python error (exception) 
+ what is exception ? an exception is an object that signals an error or unusual condition during execution.
+your pythoin code stops and shows a red trace back 
+
+
+
+for example where it is confusing 
+
+    500 is an HTTP error , but requests doesnt turn it into a python exception 
+
+    from requests point of view the job worked (it sent a request and got a response back)
+    the reply just happens to be a server broke 
+
+
+
+##confusion 
+
+im trying to find a fine line bwetween HTTP error and python exception , cause they seem to really overlap 
+
+
+libraries deliveratly connect them 
+
+
+
+
+
+http status code 
+-> a number in the servers reply 
+
+who creates it ?
+the server 
+
+where does it live?
+on the network 
+
+what does it do ?
+nothing its just data 
+
+
+
+
+python exception 
+
+what it is ?
+a python mechanism that stops your code 
+
+who creates it ?
+your python code or library 
+
+where does it live ?
+only inside your python program 
+
+what it does?
+stops execution and jumps to except 
+
+
+
+
+
+
+
+
+status code is just information (data) 
+an exception is an action 
+
+
+
+so the confusion (the overlap)
+
+SERVER --> reply with 500(HTTP STATUS CODE) --> library looks at it (a design choice) --> decides --> raise InternalServerErrror (python exception)
+
+remember 
+
+requests choose not to raise 
+you get the number and decide yourself 
+
+for example 
+
+the openAI chooses to raise and it names its exceptions after the status codes
+
+
+the naming is why they look like the same thing 
+
+
+
+exception is an instance of a class derived from BaseException
+
+
+
+    BaseException
+    ├── KeyboardInterrupt      (you pressed Ctrl+C)
+    ├── SystemExit             (sys.exit() was called)
+    └── Exception              ← "ordinary errors" start here
+        ├── ValueError
+        ├── KeyError
+        ├── ZeroDivisionError
+        └── OpenAIError        ← the OpenAI SDK's own branch
+            └── APIError
+                ├── APIConnectionError
+                │   └── APITimeoutError
+                └── APIStatusError
+                    ├── BadRequestError       (400)
+                    ├── AuthenticationError   (401)
+                    ├── NotFoundError         (404)
+                    ├── RateLimitError        (429)
+                    └── InternalServerError   (500+)
+
+
+
+
+so an sdk already does this for u , u dont need to write it out 
+ import openai
+
+    try:
+        client.embeddings.create(...)
+    except openai.RateLimitError:
+        print("slow down")
+
+    When you WOULD write that part
+    Only when you create your own exception, for example in your own app:
+
+    class MenuItemNotFound(Exception):   # your class, with Exception as its parent
+        pass
+
+    def get_price(item):
+        if item not in menu:
+            raise MenuItemNotFound(item)
+
