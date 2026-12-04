@@ -219,4 +219,207 @@ so an sdk already does this for u , u dont need to write it out
 
 
 
+so examples of some libraries 
 
+
+sentry-sdk 
+
+so this captues stack traces 
+what is a stack trace ?
+this is a report a program prints when it crashes 
+it shows which functions where running and in what order 
+and user context when a deployed service crashes 
+emails or slacks me when things break 
+
+
+
+
+
+
+
+
+
+
+
+
+a tip that separates begiunner from experienced engineers the line where error appears is often not where the bug actually is 
+
+
+for example 
+
+
+Running it gives:
+    Traceback (most recent call last):
+      File "shop.py", line 11, in <module>
+        checkout()
+      File "shop.py", line 9, in checkout
+        print(total(cart))
+      File "shop.py", line 5, in total
+        return sum(get_price(i) for i in cart)
+      File "shop.py", line 2, in get_price
+        return item["price"]
+    KeyError: 'price'
+
+
+#so reading the rror 
+
+1. start at the bottom it names the actual error keyerror : price , meaning dictionary had no price key
+
+2. the line just above it , shows where the error happened shop.py, line 2 in get_price 
+
+3. total loops over cart and passes each item along 
+
+4. here the cart is built , and {"name": "apple"} has no price. This is the real bug.
+
+
+the terminal shows you where it crashed , which isnt always where the bug is , the trace tells you where to start looking 
+but you still need to read the code and trace the bad value back to wehre it come from 
+
+
+so where does sentry-sdk fit into this ?
+
+you see the same traceback , plus a copy goes to sentry 
+you get and alert with the tracebook
+
+
+the ai writes the code , but the valuable skills shift toward reading , verifying and debugging 
+
+
+
+### Logging
+- **`structlog`** or **`loguru`** — emit structured JSON logs instead of
+  plain text. Observability tools can query them like a database.
+
+### Circuit breakers
+- **`pybreaker`** (or custom) — "if this service has failed 10 times in a
+  row, stop calling it for 60 seconds." Prevents a dying dependency from
+  taking down the whole system.
+
+### AI-specific observability
+- **Langfuse** (open-source, self-hosted), **LangSmith** (hosted),
+  **Arize Phoenix** — trace every LLM call with token counts, latency,
+  cost, and inputs/outputs. Covered in Project 4
+
+
+
+
+
+what is hashing ? 
+
+running data through a function that turns it into a fixed-size 
+called a "fingerprint"
+
+
+  Key properties:
+    1. Deterministic: the same input always gives the same hash.
+    2. Fixed size: a single word or a 4 GB file both produce a hash of the same length.
+    3. One-way: you can't turn the hash back into the original data.
+    4. Small change, totally different hash (called the avalanche effect).
+    5. Collisions are hard to find: with a good hash like SHA-256, nobody can find two different inputs that produce the same hash.
+
+
+what is encryption ?
+this is two-way - you lock data with a key and unlock it again 
+this is for keeping the data secret , while letting the right people get it back 
+you scramble data with a key , and only someone with the right key can unscramble it 
+
+for example
+
+        "meet at 5pm"  --encrypt with key-->  "x8$kQ!2zP..."  --decrypt with key-->  "meet at 5pm"
+
+
+there are two kinds 
+
+symmetric , the same key , locks and unlocks (fast, good for large amounts of data) 
+both sides need the key (you and the other person)
+
+example AES 
+
+
+Asymmetric (public-key) , this is a pair of keys 
+public key can be shared with any1 , it locks data 
+private key is kept secret , it unlocks 
+
+anyone can send u an encrypted message but only you can read it 
+
+so where would youll see it ??
+
+HTTPS --> padlock in your browser 
+data travelling between you and a website so nobody on the website can read it 
+
+
+what is the padlock?
+
+the paslock means the site uses HTTPS which is a built on a protocol called TLS 
+
+TLS --> this uses both kinds of encryption 
+
+
+messaging apps 
+
+SSH --> your terminal session to a remote server 
+
+Pssword managers --> your saved paswords, locked by yoyr master password
+
+
+
+
+
+
+
+
+hashing is one way , theres no key and no way back , it is used to check data , not to hide it or recover it later 
+
+
+
+
+
+- Section 0 has a real paste of output.
+- Section 1 passes the one-sentence test.
+- Section 4 has one real experiment with a before/after.
+- At least 4 boxes in section 5 are explicitly checked or unchecked.
+- `git commit -m "day 1 read: embed.py"` run and pushed.
+
+
+
+batching 
+
+this is sending multiple items in a single request instead of one-to-one 
+
+
+for example
+
+not batched 
+
+v1 = client.embeddings.create(input="sentence 1").data[0].embedding
+v2 = client.embeddings.create(input="sentence 2").data[0].embedding
+v3 = client.embeddings.create(input="sentence 3").data[0].embedding
+→ 3 HTTP requests → 3× the network latency → 3× the per-request overhead.
+
+
+3 HTTP requests , 3x the network latency 
+
+
+and batched 
+
+
+resp = client.embeddings.create(input=["s1", "s2", "s3"])
+v1, v2, v3 = [d.embedding for d in resp.data]
+
+
+
+why does this matter ?
+
+when u have 10,000 documents to embed , batching is the difference between 10 seconds and 30 minutes 
+
+
+limits 
+
+openai caps batch size 
+
+
+
+you dont see HTTP post because the openai library hides it 
+it is secretely doing that under the hood 
+
+openaiserver reads the json , runs the embedding model and returns
