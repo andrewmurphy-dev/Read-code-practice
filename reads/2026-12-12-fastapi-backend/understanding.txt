@@ -1,0 +1,19 @@
+#trying to understand this 
+
+
+
+so async lets the server do other work while its waiting for something else 
+
+this uses the waiting time to help someone else 
+
+so remember await is only used is def async 
+
+
+async means asynchronous
+
+it lets a task run in the background without freezing or blocking the rest of the program while it waits to finish
+
+
+
+so when a function hits await it tells the program i am waiting on the database right now 
+go run other requests until my answer comes back
